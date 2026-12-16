@@ -1,0 +1,9 @@
+projectName: ExponentialClient
+podVersion: 0.0.1
+podSummary: The Exponential CMS content REST API client, generated from the kernel contract (OpenAPI 3.1).
+podHomepage: https://github.com/se7enxweb/exponentialcms-client-swift
+podAuthors: Exponential Foundation and 7x
+podLicense: MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later
+podSource: "{ :git => \"https://github.com/se7enxweb/exponentialcms-client-swift.git\", :tag => \"v0.0.1\" }"
+responseAs: AsyncAwait
+library: urlsession

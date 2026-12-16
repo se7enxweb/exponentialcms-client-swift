@@ -1,0 +1,17 @@
+# ContentClassField
+
+## Properties
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**identifier** | **String** |  | 
+**name** | **String** |  | 
+**description** | **String** |  | [optional] 
+**datatype** | **String** |  | 
+**_required** | **Bool** |  | 
+**translatable** | **Bool** |  | 
+**searchable** | **Bool** |  | 
+**options** | [SelectionOption] |  | [optional] 
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+
