@@ -12,15 +12,31 @@ contract every day, validates it as OpenAPI 3.1, regenerates the client and open
 
 ## Use
 
-Swift Package Manager:
+A Swift Package Manager package (Swift 5.9 or later; macOS, iOS, tvOS, watchOS and Linux). Releases are the semver tags
+of this repository (`0.0.1`); no package registry is involved.
+
+In Xcode: File, Add Package Dependencies, enter `https://github.com/se7enxweb/exponentialcms-client-swift` and add the
+product `ExponentialClient` to your target.
+
+In `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/se7enxweb/exponentialcms-client-swift.git", from: "0.0.1")
+dependencies: [
+    .package(url: "https://github.com/se7enxweb/exponentialcms-client-swift.git", from: "0.0.1"),
+],
+targets: [
+    .target(name: "MyApp", dependencies: [
+        .product(name: "ExponentialClient", package: "exponentialcms-client-swift"),
+    ]),
+]
 ```
 
 ```swift
+import ExponentialClient
+
 ExponentialClientAPI.basePath = "https://www.example.com/api/content/v1"
 let version = try await ContractAPI.getVersion()
+print(version.schemaHash)
 ```
 
 Every answer carries the server's schema hash (`X-Exponential-Schema`); compare it with `schemaHash` in
@@ -34,7 +50,7 @@ site's own content classes, generate from its document: `scripts/generate.sh` wi
 
 ## Versions
 
-The first version is 0.0.1 (`VERSION`). A version is a tag `v<version>` on `main`; a published version is never
+The first version is 0.0.1 (`VERSION`). A version is a tag `<version>` (plain semver, as Swift Package Manager reads it) on `main`; a published version is never
 changed or replaced.
 
 ## Licensing

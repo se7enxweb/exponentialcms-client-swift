@@ -1,7 +1,5 @@
 .gitignore
 .swiftformat
-Cartfile
-ExponentialClient.podspec
 Package.swift
 Sources/ExponentialClient/APIs/ClassesAPI.swift
 Sources/ExponentialClient/APIs/ContentAPI.swift
@@ -91,4 +89,3 @@ docs/SelectionOption.md
 docs/Version.md
 docs/VersionGraphql.md
 docs/VersionOpenapi.md
-project.yml

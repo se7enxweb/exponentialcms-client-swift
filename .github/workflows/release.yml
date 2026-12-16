@@ -1,11 +1,11 @@
 name: Release
 
-# A tag v<version> on main whose version is the one in VERSION becomes a GitHub release. A published version is never
+# A tag <version> (plain semver, as Swift Package Manager reads it) on main whose version is the one in VERSION becomes a GitHub release. A published version is never
 # changed or replaced; the next fix is the next version (the last position counts on: 0.0.9, 0.0.10).
 
 on:
   push:
-    tags: ['v*']
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: write
@@ -20,7 +20,7 @@ jobs:
       - name: The tag is on main and is the version of VERSION
         run: |
           version=$(cat VERSION)
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then echo "::error::the tag $GITHUB_REF_NAME is not v$version"; exit 1; fi
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then echo "::error::the tag $GITHUB_REF_NAME is not $version"; exit 1; fi
           git fetch --quiet origin main
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::the tag is not on main"; exit 1; }
       - name: GitHub release
