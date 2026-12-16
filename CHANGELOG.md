@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.0.2
+
+- Added: The library product `ExponentialClientObjC`, an Objective-C bridge over the Swift client: `EXPClient` (version,
+  content by id, remote id and path, location, children, search; completion handlers on a chosen queue; language and
+  bearer token), `EXPContent`, `EXPLocation`, `EXPContentPage`, `EXPVersion` and `EXPClientError` (errors as `NSError`
+  with the HTTP status and the RFC 9457 problem code). The Swift API is unchanged.
+- Added: The example reader `Examples/ExponentialReader`: SwiftUI views over the content tree of a site
+  (https://demo.exponential.earth by default), in an AppKit application on macOS and a SwiftUI application for iPhone,
+  iPad and Mac Catalyst (XcodeGen project).
+- Added: The Objective-C example program `Examples/ObjectiveC`.
+- Added: Tests of the Objective-C bridge against the mock server.
+- Updated: CI builds both libraries for macOS, the iOS Simulator and Mac Catalyst, runs the tests and builds every
+  example on GitHub-hosted macOS runners.
+- Updated: `Package.swift` is written by hand (and left alone by the generator); the README has a Cocoa section (Swift,
+  Objective-C, SwiftUI, AppKit) and the Xcode steps. Its Swift example of 0.0.1 set `ExponentialClientAPI.basePath`,
+  which does not exist; it now uses a configuration (or `ExponentialClientAPIConfiguration.shared`).
+
 ## 0.0.1
 
 - Added: The Swift client of the content REST API `/api/content/v1`, generated from the kernel's core contract

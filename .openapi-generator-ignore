@@ -6,3 +6,4 @@ git_push.sh
 *.podspec
 Cartfile
 project.yml
+Package.swift
