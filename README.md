@@ -5,24 +5,38 @@ The Swift client of the [Exponential](https://github.com/se7enxweb/exponential) 
 at `/api/openapi.json` and the kernel keeps as `share/api/exponential-core.openapi.json` (copied to `schema/`, with
 its source commit and schema hash in `schema/SOURCE.json`).
 
-Nothing here is written by hand except the scripts, the tests and this page: `scripts/generate.sh` runs
+The Swift client (`Sources/ExponentialClient`) is not written by hand: `scripts/generate.sh` runs
 [OpenAPI Generator](https://openapi-generator.tech) with the settings in `openapi-generator.yaml`, and CI fails when
 the committed client differs from what the contract generates. The Contract workflow takes the kernel's current
-contract every day, validates it as OpenAPI 3.1, regenerates the client and opens a pull request.
+contract every day, validates it as OpenAPI 3.1, regenerates the client and opens a pull request. Written by hand are
+`Package.swift`, the Objective-C bridge (`Sources/ExponentialClientObjC`), the examples, the scripts, the tests and
+this page.
 
 ## Use
 
-A Swift Package Manager package (Swift 5.9 or later; macOS, iOS, tvOS, watchOS and Linux). Releases are the semver tags
-of this repository (`0.0.1`); no package registry is involved.
+A Swift Package Manager package (Swift 6 toolchain, Xcode 16 or later; macOS, iOS, iPadOS, Mac Catalyst, tvOS, watchOS
+and Linux). Releases are the semver tags of this repository (`0.0.2`); no package registry is involved, and there is no
+CocoaPods spec (the CocoaPods trunk is read-only).
 
-In Xcode: File, Add Package Dependencies, enter `https://github.com/se7enxweb/exponentialcms-client-swift` and add the
-product `ExponentialClient` to your target.
+It has two library products:
 
-In `Package.swift`:
+| Product | For | What it is |
+|---|---|---|
+| `ExponentialClient` | Swift, SwiftUI, AppKit, UIKit | The client generated from the contract: `async` functions, `Codable` structs |
+| `ExponentialClientObjC` | Objective-C (and Swift code that wants NSObject values) | `EXP*` classes over the Swift client, with completion handlers and `NSError` |
+
+### Xcode
+
+1. File, Add Package Dependencies.
+2. Enter `https://github.com/se7enxweb/exponentialcms-client-swift` and choose the rule "Up to Next Minor Version"
+   from `0.0.2` (before 1.0 a minor version may change the API).
+3. Add `ExponentialClient` to a Swift target, `ExponentialClientObjC` to a target with Objective-C code, or both.
+
+### Package.swift
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/se7enxweb/exponentialcms-client-swift.git", from: "0.0.1"),
+    .package(url: "https://github.com/se7enxweb/exponentialcms-client-swift.git", from: "0.0.2"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -31,16 +45,95 @@ targets: [
 ]
 ```
 
+## Cocoa
+
+### Swift
+
 ```swift
 import ExponentialClient
 
-ExponentialClientAPI.basePath = "https://www.example.com/api/content/v1"
-let version = try await ContractAPI.getVersion()
+let api = ExponentialClientAPIConfiguration(basePath: "https://demo.exponential.earth/api/content/v1")
+
+let version = try await ContractAPI.getVersion(apiConfiguration: api)
 print(version.schemaHash)
+
+// The top of the content tree is location 2.
+let children = try await ContentAPI.listChildren(locationId: 2, limit: 20, apiConfiguration: api)
+for item in children.items {
+    print(item.location.id, item.name, item.classIdentifier)
+}
+
+let item = try await ContentAPI.getLocation(locationId: children.items[0].location.id, apiConfiguration: api)
+if case let .dictionary(body)? = item.fields["body"], case let .string(text)? = body["text"] {
+    print(text)
+}
+
+let hits = try await ContentAPI.search(q: "fitness", limit: 10, apiConfiguration: api)
 ```
 
-Every answer carries the server's schema hash (`X-Exponential-Schema`); compare it with `schemaHash` in
-`schema/SOURCE.json` to know when the client should be regenerated.
+Errors are `ErrorResponse.error(status, data, response, underlying)`; `data` holds the RFC 9457 problem the server
+sent, which decodes as `Problem`. Instead of passing a configuration, setting
+`ExponentialClientAPIConfiguration.shared.basePath` once works too: every function defaults to the shared one.
+
+### Objective-C
+
+Add the product `ExponentialClientObjC`; the classes are `EXPClient`, `EXPContent`, `EXPLocation`, `EXPContentPage`,
+`EXPVersion` and `EXPClientError` (the error domain and user info keys). Completion handlers run on the main queue
+unless `completionQueue` says otherwise.
+
+```objc
+@import ExponentialClientObjC;
+
+EXPClient *client = [[EXPClient alloc] initWithBaseURL:@"https://demo.exponential.earth"];
+client.language = @"eng-US";            // optional; default: the siteaccess languages in order
+client.bearerToken = nil;               // optional; sent as Authorization: Bearer
+
+[client fetchChildrenOfLocation:2 limit:20 offset:0 completion:^(EXPContentPage *page, NSError *error) {
+    if (error) {
+        // error.domain is EXPClientError.domain, error.code the HTTP status,
+        // error.userInfo[EXPClientError.problemCodeKey] the problem code (not_found, unauthorized ...)
+        NSLog(@"%@", error.localizedDescription);
+        return;
+    }
+    for (EXPContent *item in page.items) {
+        NSLog(@"%ld %@ (%@)", (long)item.location.locationId, item.name, item.classIdentifier);
+    }
+}];
+
+[client fetchLocationWithId:2 completion:^(EXPContent *content, NSError *error) {
+    NSLog(@"%@: %@", content.name, content.plainText);          // the text of its rich text fields
+    NSLog(@"%@", [content fieldWithIdentifier:@"title"]);        // fields as NSString, NSNumber, NSArray, NSDictionary
+}];
+
+[client searchWithQuery:@"fitness" parentLocationId:0 limit:10 offset:0
+             completion:^(EXPContentPage *page, NSError *error) { /* ... */ }];
+```
+
+The other operations are `fetchVersionWithCompletion:`, `fetchContentWithId:completion:`,
+`fetchContentWithRemoteId:completion:` and `fetchContentAtPath:completion:`. A `limit` of 0 takes the server's
+default. Each class keeps the Swift value as `swiftValue`, so Swift and Objective-C code can share them.
+[Examples/ObjectiveC](Examples/ObjectiveC) is a command line program using all of it (`swift run` there).
+
+### SwiftUI and AppKit: the example reader
+
+[Examples/ExponentialReader](Examples/ExponentialReader) is a small reader: the outline of a site's content tree
+(children read when a branch is opened) beside the selected item (title, class, date, address and text). It opens
+https://demo.exponential.earth by default; the site button below the outline takes another address, which is
+remembered.
+
+- `ExponentialReaderKit`: the SwiftUI views and the model, shared by every platform.
+- macOS (AppKit + SwiftUI): an `NSApplication` whose window hosts the SwiftUI view.
+  `cd Examples/ExponentialReader && swift run ExponentialReaderMac`, or open `Package.swift` in Xcode and run the
+  scheme `ExponentialReaderMac`.
+- iPhone, iPad and Mac Catalyst (SwiftUI): the Xcode project generated by [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+  from `iOS/project.yml`: `cd Examples/ExponentialReader/iOS && brew install xcodegen && xcodegen generate`, open
+  `ExponentialReader.xcodeproj`, choose an iPhone or iPad simulator or "My Mac (Mac Catalyst)" and run. For a device,
+  choose your team under Signing.
+
+The examples refer to this package by path, so they build in a git clone of the repository (the directory name
+`exponentialcms-client-swift` is the package's name for them). CI builds all of them on GitHub-hosted macOS runners:
+`swift build` for the macOS reader and the Objective-C program, `xcodebuild` without signing for the iOS Simulator and
+Mac Catalyst.
 
 ## Your own classes
 
@@ -50,7 +143,7 @@ site's own content classes, generate from its document: `scripts/generate.sh` wi
 
 ## Versions
 
-The first version is 0.0.1 (`VERSION`). A version is a tag `<version>` (plain semver, as Swift Package Manager reads it) on `main`; a published version is never
+The current version is in `VERSION`; the changes are in [CHANGELOG.md](CHANGELOG.md). A version is a tag `<version>` (plain semver, as Swift Package Manager reads it) on `main`; a published version is never
 changed or replaced.
 
 ## Licensing

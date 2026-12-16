@@ -1,6 +1,5 @@
 .gitignore
 .swiftformat
-Package.swift
 Sources/ExponentialClient/APIs/ClassesAPI.swift
 Sources/ExponentialClient/APIs/ContentAPI.swift
 Sources/ExponentialClient/APIs/ContractAPI.swift

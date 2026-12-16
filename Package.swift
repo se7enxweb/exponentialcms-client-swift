@@ -1,5 +1,9 @@
 // swift-tools-version:6.0
 
+// Written by hand since 0.0.2 (listed in .openapi-generator-ignore): the generator made the first version, which had
+// only the ExponentialClient target. ExponentialClient stays generated; ExponentialClientObjC is the hand-written
+// Objective-C bridge over it for Cocoa code.
+
 import PackageDescription
 
 let package = Package(
@@ -11,22 +15,33 @@ let package = Package(
         .watchOS(.v4),
     ],
     products: [
-        // Products define the executables and libraries produced by a package, and make them visible to other packages.
+        // The Swift client, generated from the kernel's contract.
         .library(
             name: "ExponentialClient",
             targets: ["ExponentialClient"]
         ),
+        // NSObject classes over the Swift client, for Objective-C (Apple platforms; empty elsewhere).
+        .library(
+            name: "ExponentialClientObjC",
+            targets: ["ExponentialClientObjC"]
+        ),
     ],
-    dependencies: [
-        // Dependencies declare other packages that this package depends on.
-    ],
+    dependencies: [],
     targets: [
-        // Targets are the basic building blocks of a package. A target can define a module or a test suite.
-        // Targets can depend on other targets in this package, and on products in packages which this package depends on.
         .target(
             name: "ExponentialClient",
             dependencies: [],
             path: "Sources/ExponentialClient"
+        ),
+        .target(
+            name: "ExponentialClientObjC",
+            dependencies: ["ExponentialClient"],
+            path: "Sources/ExponentialClientObjC"
+        ),
+        .testTarget(
+            name: "ExponentialClientObjCTests",
+            dependencies: ["ExponentialClientObjC"],
+            path: "Tests/ExponentialClientObjCTests"
         ),
     ],
     swiftLanguageModes: [.v6]
