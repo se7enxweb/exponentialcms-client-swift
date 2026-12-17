@@ -11,6 +11,9 @@
 - Updated: `GET /resolve` takes `urlAlias`; `path` is deprecated and still accepted.
 - Updated: `Content` is one object schema instead of an `allOf`, every cacheable GET takes `If-None-Match`, and eztags
   fields carry `<field>_tags`.
+- Updated: `scripts/prepare-contract.py` writes the slash of a pattern as `\x2F` in the copy of the contract the
+  generator reads: the swift6 generator escapes it as `\/`, which is not a valid escape in a Swift string literal
+  (the media upload type and two other patterns of the extended contract).
 
 ## 0.0.2
 
