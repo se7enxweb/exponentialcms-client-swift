@@ -10,7 +10,7 @@ Method | HTTP request | Description
 
 # **getOpenApiDocument**
 ```swift
-    open class func getOpenApiDocument(completion: @escaping (_ data: JSONValue?, _ error: Error?) -> Void)
+    open class func getOpenApiDocument(ifNoneMatch: String? = nil, completion: @escaping (_ data: JSONValue?, _ error: Error?) -> Void)
 ```
 
 This document (also at /api/openapi.json).
@@ -20,9 +20,10 @@ This document (also at /api/openapi.json).
 // The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
 import ExponentialClient
 
+let ifNoneMatch = "ifNoneMatch_example" // String | The ETag of an answer the client has: 304 when it is still current. (optional)
 
 // This document (also at /api/openapi.json).
-ContractAPI.getOpenApiDocument() { (response, error) in
+ContractAPI.getOpenApiDocument(ifNoneMatch: ifNoneMatch) { (response, error) in
     guard error == nil else {
         print(error)
         return
@@ -35,7 +36,10 @@ ContractAPI.getOpenApiDocument() { (response, error) in
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **ifNoneMatch** | **String** | The ETag of an answer the client has: 304 when it is still current. | [optional] 
 
 ### Return type
 
@@ -54,7 +58,7 @@ This endpoint does not need any parameter.
 
 # **getVersion**
 ```swift
-    open class func getVersion(completion: @escaping (_ data: Version?, _ error: Error?) -> Void)
+    open class func getVersion(ifNoneMatch: String? = nil, completion: @escaping (_ data: Version?, _ error: Error?) -> Void)
 ```
 
 The API version, the kernel version and the schema hashes.
@@ -64,9 +68,10 @@ The API version, the kernel version and the schema hashes.
 // The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
 import ExponentialClient
 
+let ifNoneMatch = "ifNoneMatch_example" // String | The ETag of an answer the client has: 304 when it is still current. (optional)
 
 // The API version, the kernel version and the schema hashes.
-ContractAPI.getVersion() { (response, error) in
+ContractAPI.getVersion(ifNoneMatch: ifNoneMatch) { (response, error) in
     guard error == nil else {
         print(error)
         return
@@ -79,7 +84,10 @@ ContractAPI.getVersion() { (response, error) in
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **ifNoneMatch** | **String** | The ETag of an answer the client has: 304 when it is still current. | [optional] 
 
 ### Return type
 

@@ -208,12 +208,13 @@ open class ContentAPI {
      - parameter order: (query) ASC or DESC (with sort). (optional)
      - parameter _class: (query) Comma separated class identifiers: only these. (optional)
      - parameter depth: (query) How deep (default 1: the children). (optional)
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: ContentPage
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func listChildren(locationId: Int, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, sort: Sort_listChildren? = nil, order: Order_listChildren? = nil, _class: String? = nil, depth: Int? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> ContentPage {
-        return try await listChildrenWithRequestBuilder(locationId: locationId, lang: lang, imageAliases: imageAliases, limit: limit, offset: offset, cursor: cursor, sort: sort, order: order, _class: _class, depth: depth, apiConfiguration: apiConfiguration).execute().body
+    open class func listChildren(locationId: Int, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, sort: Sort_listChildren? = nil, order: Order_listChildren? = nil, _class: String? = nil, depth: Int? = nil, ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> ContentPage {
+        return try await listChildrenWithRequestBuilder(locationId: locationId, lang: lang, imageAliases: imageAliases, limit: limit, offset: offset, cursor: cursor, sort: sort, order: order, _class: _class, depth: depth, ifNoneMatch: ifNoneMatch, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -233,10 +234,11 @@ open class ContentAPI {
      - parameter order: (query) ASC or DESC (with sort). (optional)
      - parameter _class: (query) Comma separated class identifiers: only these. (optional)
      - parameter depth: (query) How deep (default 1: the children). (optional)
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<ContentPage> 
      */
-    open class func listChildrenWithRequestBuilder(locationId: Int, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, sort: Sort_listChildren? = nil, order: Order_listChildren? = nil, _class: String? = nil, depth: Int? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<ContentPage> {
+    open class func listChildrenWithRequestBuilder(locationId: Int, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, sort: Sort_listChildren? = nil, order: Order_listChildren? = nil, _class: String? = nil, depth: Int? = nil, ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<ContentPage> {
         var localVariablePath = "/locations/{locationId}/children"
         let locationIdPreEscape = "\(APIHelper.mapValueToPathItem(locationId))"
         let locationIdPostEscape = locationIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
@@ -258,7 +260,7 @@ open class ContentAPI {
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
-            :
+            "If-None-Match": ifNoneMatch?.asParameter(codableHelper: apiConfiguration.codableHelper),
         ]
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
@@ -271,7 +273,8 @@ open class ContentAPI {
     /**
      The content at a URL alias of the site (/about/company).
      
-     - parameter path: (query) The URL alias; / is the root of the siteaccess. 
+     - parameter urlAlias: (query) The URL alias; / is the root of the siteaccess. (optional)
+     - parameter path: (query) Deprecated since 6.0.15, use urlAlias: the URL alias; urlAlias wins when both are sent. (optional)
      - parameter lang: (query) The translation to read (eng-GB); default: the siteaccess languages in order. (optional)
      - parameter imageAliases: (query) Comma separated image aliases each image field lists (default rest.ini ImageAliases[]). (optional)
      - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
@@ -279,32 +282,35 @@ open class ContentAPI {
      - returns: Content
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func resolvePath(path: String, lang: String? = nil, imageAliases: String? = nil, ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> Content {
-        return try await resolvePathWithRequestBuilder(path: path, lang: lang, imageAliases: imageAliases, ifNoneMatch: ifNoneMatch, apiConfiguration: apiConfiguration).execute().body
+    open class func resolvePath(urlAlias: String? = nil, path: String? = nil, lang: String? = nil, imageAliases: String? = nil, ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> Content {
+        return try await resolvePathWithRequestBuilder(urlAlias: urlAlias, path: path, lang: lang, imageAliases: imageAliases, ifNoneMatch: ifNoneMatch, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
      The content at a URL alias of the site (/about/company).
      - GET /resolve
+     - Send urlAlias; path is the same parameter under its old name, deprecated. One of them is required (400 without).
      - Bearer Token:
        - type: http
        - name: bearer
      - responseHeaders: [ETag(String), X-Exponential-Schema(String), X-Exponential-Cache-Tags(String)]
-     - parameter path: (query) The URL alias; / is the root of the siteaccess. 
+     - parameter urlAlias: (query) The URL alias; / is the root of the siteaccess. (optional)
+     - parameter path: (query) Deprecated since 6.0.15, use urlAlias: the URL alias; urlAlias wins when both are sent. (optional)
      - parameter lang: (query) The translation to read (eng-GB); default: the siteaccess languages in order. (optional)
      - parameter imageAliases: (query) Comma separated image aliases each image field lists (default rest.ini ImageAliases[]). (optional)
      - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<Content> 
      */
-    open class func resolvePathWithRequestBuilder(path: String, lang: String? = nil, imageAliases: String? = nil, ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<Content> {
+    open class func resolvePathWithRequestBuilder(urlAlias: String? = nil, path: String? = nil, lang: String? = nil, imageAliases: String? = nil, ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<Content> {
         let localVariablePath = "/resolve"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
         localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
-            "path": (wrappedValue: path.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "urlAlias": (wrappedValue: urlAlias?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "path": (wrappedValue: path?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "lang": (wrappedValue: lang?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "imageAliases": (wrappedValue: imageAliases?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
         ])
@@ -331,12 +337,13 @@ open class ContentAPI {
      - parameter limit: (query) Items per page (rest.ini DefaultLimit, at most MaxLimit). (optional)
      - parameter offset: (query) Items to skip. (optional)
      - parameter cursor: (query) The nextCursor of the page before (instead of offset). (optional)
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: ContentPage
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func search(q: String, _class: String? = nil, parentLocationId: Int? = nil, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> ContentPage {
-        return try await searchWithRequestBuilder(q: q, _class: _class, parentLocationId: parentLocationId, lang: lang, imageAliases: imageAliases, limit: limit, offset: offset, cursor: cursor, apiConfiguration: apiConfiguration).execute().body
+    open class func search(q: String, _class: String? = nil, parentLocationId: Int? = nil, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> ContentPage {
+        return try await searchWithRequestBuilder(q: q, _class: _class, parentLocationId: parentLocationId, lang: lang, imageAliases: imageAliases, limit: limit, offset: offset, cursor: cursor, ifNoneMatch: ifNoneMatch, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -354,10 +361,11 @@ open class ContentAPI {
      - parameter limit: (query) Items per page (rest.ini DefaultLimit, at most MaxLimit). (optional)
      - parameter offset: (query) Items to skip. (optional)
      - parameter cursor: (query) The nextCursor of the page before (instead of offset). (optional)
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<ContentPage> 
      */
-    open class func searchWithRequestBuilder(q: String, _class: String? = nil, parentLocationId: Int? = nil, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<ContentPage> {
+    open class func searchWithRequestBuilder(q: String, _class: String? = nil, parentLocationId: Int? = nil, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<ContentPage> {
         let localVariablePath = "/search"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
@@ -375,7 +383,7 @@ open class ContentAPI {
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
-            :
+            "If-None-Match": ifNoneMatch?.asParameter(codableHelper: apiConfiguration.codableHelper),
         ]
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)

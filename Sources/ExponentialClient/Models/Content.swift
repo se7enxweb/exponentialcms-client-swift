@@ -21,19 +21,19 @@ public struct Content: Sendable, Codable, ParameterConvertible, Hashable {
     public var language: String
     public var languages: [String]
     public var mainLanguage: String
-    public var published: Date
-    public var modified: Date
-    public var ownerId: Int
-    public var sectionId: Int
-    public var mainLocationId: Int
+    public var published: Date?
+    public var modified: Date?
+    public var ownerId: Int?
+    public var sectionId: Int?
+    public var mainLocationId: Int?
     /** The address on the site, in this siteaccess. */
-    public var url: String
-    public var location: Location
+    public var url: String?
+    public var location: Location?
     /** This content in the API. */
     public var href: String
-    public var fields: [String: JSONValue]
+    public var fields: JSONValue
 
-    public init(id: Int, remoteId: String, classIdentifier: String, className: String, name: String, language: String, languages: [String], mainLanguage: String, published: Date, modified: Date, ownerId: Int, sectionId: Int, mainLocationId: Int, url: String, location: Location, href: String, fields: [String: JSONValue]) {
+    public init(id: Int, remoteId: String, classIdentifier: String, className: String, name: String, language: String, languages: [String], mainLanguage: String, published: Date?, modified: Date?, ownerId: Int?, sectionId: Int?, mainLocationId: Int?, url: String?, location: Location?, href: String, fields: JSONValue) {
         self.id = id
         self.remoteId = remoteId
         self.classIdentifier = classIdentifier

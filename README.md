@@ -1,8 +1,8 @@
 # exponentialcms-client-swift
 
 The Swift client of the [Exponential](https://github.com/se7enxweb/exponential) content REST API
-(`/api/content/v1`), generated from the kernel's headless contract: the OpenAPI 3.1 document every installation serves
-at `/api/openapi.json` and the kernel keeps as `share/api/exponential-core.openapi.json` (copied to `schema/`, with
+(`/api/content/v1`), generated from the kernel's extended headless contract: the OpenAPI 3.1 document of every kernel feature set,
+which the kernel keeps as `share/api/exponential-extended.openapi.json` (copied to `schema/`, with
 its source commit and schema hash in `schema/SOURCE.json`).
 
 The Swift client (`Sources/ExponentialClient`) is not written by hand: `scripts/generate.sh` runs
@@ -15,7 +15,7 @@ this page.
 ## Use
 
 A Swift Package Manager package (Swift 6 toolchain, Xcode 16 or later; macOS, iOS, iPadOS, Mac Catalyst, tvOS, watchOS
-and Linux). Releases are the semver tags of this repository (`0.0.2`); no package registry is involved, and there is no
+and Linux). Releases are the semver tags of this repository (`0.0.3`); no package registry is involved, and there is no
 CocoaPods spec (the CocoaPods trunk is read-only).
 
 It has two library products:
@@ -29,14 +29,14 @@ It has two library products:
 
 1. File, Add Package Dependencies.
 2. Enter `https://github.com/se7enxweb/exponentialcms-client-swift` and choose the rule "Up to Next Minor Version"
-   from `0.0.2` (before 1.0 a minor version may change the API).
+   from `0.0.3` (before 1.0 a minor version may change the API).
 3. Add `ExponentialClient` to a Swift target, `ExponentialClientObjC` to a target with Objective-C code, or both.
 
 ### Package.swift
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/se7enxweb/exponentialcms-client-swift.git", from: "0.0.2"),
+    .package(url: "https://github.com/se7enxweb/exponentialcms-client-swift.git", from: "0.0.3"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -137,9 +137,9 @@ Mac Catalyst.
 
 ## Your own classes
 
-This client covers the kernel's core contract: the operations and value types every installation has. For your
+This client covers the kernel's extended contract: the operations and value types of every kernel feature set. For your
 site's own content classes, generate from its document: `scripts/generate.sh` with
-`schema/exponential-core.openapi.json` replaced by `https://www.example.com/api/openapi.json`.
+`schema/exponential-extended.openapi.json` replaced by `https://www.example.com/api/openapi.json`.
 
 ## Other clients
 
@@ -151,7 +151,7 @@ The same contract, generated for other platforms. The contract itself is describ
 - **Dart and Flutter**: client for Dart and Flutter apps on every Flutter platform. `dart pub add exponentialcms_client` from [pub.dev](https://pub.dev/packages/exponentialcms_client), source [exponentialcms-client-dart](https://github.com/se7enxweb/exponentialcms-client-dart).
 - **PHP**: client for PHP applications. `composer require se7enxweb/exponentialcms-client-php` from [Packagist](https://packagist.org/packages/se7enxweb/exponentialcms-client-php), source [exponentialcms-client-php](https://github.com/se7enxweb/exponentialcms-client-php).
 - **Python**: client for Python, also from PyQt and PyGObject applications. `pip install exponentialcms-client` from [PyPI](https://pypi.org/project/exponentialcms-client/), source [exponentialcms-client-python](https://github.com/se7enxweb/exponentialcms-client-python).
-- **Swift and Objective-C** (this repo): Swift package for Linux and Apple platforms, with an Objective-C bridge and SwiftUI examples. `.package(url: "https://github.com/se7enxweb/exponentialcms-client-swift.git", from: "0.0.2")` from [Swift Package Index](https://swiftpackageindex.com/se7enxweb/exponentialcms-client-swift), source [exponentialcms-client-swift](https://github.com/se7enxweb/exponentialcms-client-swift).
+- **Swift and Objective-C** (this repo): Swift package for Linux and Apple platforms, with an Objective-C bridge and SwiftUI examples. `.package(url: "https://github.com/se7enxweb/exponentialcms-client-swift.git", from: "0.0.3")` from [Swift Package Index](https://swiftpackageindex.com/se7enxweb/exponentialcms-client-swift), source [exponentialcms-client-swift](https://github.com/se7enxweb/exponentialcms-client-swift).
 - **.NET (C#)**: client for .NET 8 and .NET Standard 2.0 (.NET Framework 4.6.2+, Unity, MAUI). `dotnet add package ExponentialCMS.Client` from [NuGet](https://www.nuget.org/packages/ExponentialCMS.Client), source [exponentialcms-client-dotnet](https://github.com/se7enxweb/exponentialcms-client-dotnet).
 - **PowerShell**: module on the .NET client for Windows PowerShell 5.1 and PowerShell 7. `Install-Module ExponentialCMS` from [PowerShell Gallery](https://www.powershellgallery.com/packages/ExponentialCMS), source [exponentialcms-powershell](https://github.com/se7enxweb/exponentialcms-powershell).
 - **Rust**: async client on reqwest and Tokio, with an optional blocking feature ([docs.rs](https://docs.rs/exponentialcms-client/0.0.1/exponentialcms_client/)). `cargo add exponentialcms-client` from [crates.io](https://crates.io/crates/exponentialcms-client), source [exponentialcms-client-rust](https://github.com/se7enxweb/exponentialcms-client-rust).
