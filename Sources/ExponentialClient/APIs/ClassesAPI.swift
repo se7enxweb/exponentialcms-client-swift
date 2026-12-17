@@ -13,12 +13,13 @@ open class ClassesAPI {
      One content class.
      
      - parameter identifier: (path) The class identifier. 
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: ContentClass
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getClass(identifier: String, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> ContentClass {
-        return try await getClassWithRequestBuilder(identifier: identifier, apiConfiguration: apiConfiguration).execute().body
+    open class func getClass(identifier: String, ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> ContentClass {
+        return try await getClassWithRequestBuilder(identifier: identifier, ifNoneMatch: ifNoneMatch, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -29,10 +30,11 @@ open class ClassesAPI {
        - name: bearer
      - responseHeaders: [ETag(String), X-Exponential-Schema(String), X-Exponential-Cache-Tags(String)]
      - parameter identifier: (path) The class identifier. 
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<ContentClass> 
      */
-    open class func getClassWithRequestBuilder(identifier: String, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<ContentClass> {
+    open class func getClassWithRequestBuilder(identifier: String, ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<ContentClass> {
         var localVariablePath = "/classes/{identifier}"
         let identifierPreEscape = "\(APIHelper.mapValueToPathItem(identifier))"
         let identifierPostEscape = identifierPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
@@ -43,7 +45,7 @@ open class ClassesAPI {
         let localVariableUrlComponents = URLComponents(string: localVariableURLString)
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
-            :
+            "If-None-Match": ifNoneMatch?.asParameter(codableHelper: apiConfiguration.codableHelper),
         ]
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
@@ -56,12 +58,13 @@ open class ClassesAPI {
     /**
      The content classes of the API and their fields.
      
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: ContentClassList
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func listClasses(apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> ContentClassList {
-        return try await listClassesWithRequestBuilder(apiConfiguration: apiConfiguration).execute().body
+    open class func listClasses(ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> ContentClassList {
+        return try await listClassesWithRequestBuilder(ifNoneMatch: ifNoneMatch, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -71,10 +74,11 @@ open class ClassesAPI {
        - type: http
        - name: bearer
      - responseHeaders: [ETag(String), X-Exponential-Schema(String), X-Exponential-Cache-Tags(String)]
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<ContentClassList> 
      */
-    open class func listClassesWithRequestBuilder(apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<ContentClassList> {
+    open class func listClassesWithRequestBuilder(ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<ContentClassList> {
         let localVariablePath = "/classes"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
@@ -82,7 +86,7 @@ open class ClassesAPI {
         let localVariableUrlComponents = URLComponents(string: localVariableURLString)
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
-            :
+            "If-None-Match": ifNoneMatch?.asParameter(codableHelper: apiConfiguration.codableHelper),
         ]
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
