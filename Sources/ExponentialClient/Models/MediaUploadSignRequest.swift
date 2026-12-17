@@ -14,7 +14,7 @@ public struct MediaUploadSignRequest: Sendable, Codable, ParameterConvertible, H
     public static let attributeRule = StringRule(minLength: nil, maxLength: nil, pattern: "/^[a-z0-9_]{1,50}$/")
     public static let languageRule = StringRule(minLength: nil, maxLength: nil, pattern: "/^[a-z]{3}-[A-Z]{2}$/")
     public static let nameRule = StringRule(minLength: 1, maxLength: 255, pattern: nil)
-    public static let typeRule = StringRule(minLength: nil, maxLength: 100, pattern: "/^[a-zA-Z0-9.+-]+\/[a-zA-Z0-9.+-]+$/")
+    public static let typeRule = StringRule(minLength: nil, maxLength: 100, pattern: "/^[a-zA-Z0-9.+-]+\\x2F[a-zA-Z0-9.+-]+$/")
     public static let sizeRule = NumericRule<Int>(minimum: 1, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
     public var contentId: Int
     /** A draft of the requester (editorialDraftsCreate). */
