@@ -181,10 +181,11 @@ struct ItemView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(item.name)
                         .font(.largeTitle.bold())
-                    Text("\(item.className) · \(item.modified.formatted(date: .abbreviated, time: .shortened))")
+                    Text([item.className, item.modified?.formatted(date: .abbreviated, time: .shortened)]
+                        .compactMap { $0 }.joined(separator: " · "))
                         .foregroundStyle(.secondary)
-                    if let url = URL(string: item.url) {
-                        Link(item.url, destination: url)
+                    if let address = item.url, let url = URL(string: address) {
+                        Link(address, destination: url)
                             .font(.callout)
                     }
                     Divider()

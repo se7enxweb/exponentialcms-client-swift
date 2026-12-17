@@ -14,6 +14,10 @@
 - Updated: `scripts/prepare-contract.py` writes the slash of a pattern as `\x2F` in the copy of the contract the
   generator reads: the swift6 generator escapes it as `\/`, which is not a valid escape in a Swift string literal
   (the media upload type and two other patterns of the extended contract).
+- Updated: `Content` follows the contract without `allOf`: `published`, `modified`, `ownerId`, `sectionId`,
+  `mainLocationId`, `url` and `location` are optional (the contract has always allowed null for them), and `fields` is
+  a `JSONValue`. In the Objective-C bridge `EXPContent.published`, `modified`, `url` and `location` are nullable and the
+  ids are 0 when the contract gives none; the example reader handles both.
 
 ## 0.0.2
 
