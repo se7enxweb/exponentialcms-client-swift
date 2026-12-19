@@ -78,8 +78,10 @@ public struct OperationProblem: Sendable, Codable, ParameterConvertible, Hashabl
     public var requestId: String?
     /** With code invalid (and some others): what failed, as sentences or as field and message. */
     public var errors: [OperationProblemErrorsInner]?
+    /** With code conflict of a publish with expectedVersion: the version published now. */
+    public var currentVersion: Int?
 
-    public init(type: String, title: String, status: Int, detail: String? = nil, code: Code, requestId: String? = nil, errors: [OperationProblemErrorsInner]? = nil) {
+    public init(type: String, title: String, status: Int, detail: String? = nil, code: Code, requestId: String? = nil, errors: [OperationProblemErrorsInner]? = nil, currentVersion: Int? = nil) {
         self.type = type
         self.title = title
         self.status = status
@@ -87,6 +89,7 @@ public struct OperationProblem: Sendable, Codable, ParameterConvertible, Hashabl
         self.code = code
         self.requestId = requestId
         self.errors = errors
+        self.currentVersion = currentVersion
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -97,6 +100,7 @@ public struct OperationProblem: Sendable, Codable, ParameterConvertible, Hashabl
         case code
         case requestId
         case errors
+        case currentVersion
     }
 
     // Encodable protocol methods
@@ -110,6 +114,7 @@ public struct OperationProblem: Sendable, Codable, ParameterConvertible, Hashabl
         try container.encode(code, forKey: .code)
         try container.encodeIfPresent(requestId, forKey: .requestId)
         try container.encodeIfPresent(errors, forKey: .errors)
+        try container.encodeIfPresent(currentVersion, forKey: .currentVersion)
     }
 }
 

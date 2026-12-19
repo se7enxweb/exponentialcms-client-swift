@@ -7,9 +7,12 @@
 
 import Foundation
 
+/** The answer of access.capabilities: one item per node asked for, in the order asked, each node once. */
 public struct AccessCapabilities: Sendable, Codable, ParameterConvertible, Hashable {
 
+    /** The request runs as a signed-in user (false: the anonymous user). */
     public var signedIn: Bool
+    /** One per distinct node id asked for, in the order of nodeIds. */
     public var nodes: [AccessNode]
 
     public init(signedIn: Bool, nodes: [AccessNode]) {

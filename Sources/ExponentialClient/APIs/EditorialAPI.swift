@@ -296,13 +296,14 @@ open class EditorialAPI {
      Creates a draft of an object, from the current or a given version, in a language.
      
      - parameter objectId: (path)  
+     - parameter ifMatch: (header) The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. (optional)
      - parameter editorialDraftsCreateRequest: (body)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: EditorialVersion
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func editorialDraftsCreate(objectId: Int, editorialDraftsCreateRequest: EditorialDraftsCreateRequest? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> EditorialVersion {
-        return try await editorialDraftsCreateWithRequestBuilder(objectId: objectId, editorialDraftsCreateRequest: editorialDraftsCreateRequest, apiConfiguration: apiConfiguration).execute().body
+    open class func editorialDraftsCreate(objectId: Int, ifMatch: String? = nil, editorialDraftsCreateRequest: EditorialDraftsCreateRequest? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> EditorialVersion {
+        return try await editorialDraftsCreateWithRequestBuilder(objectId: objectId, ifMatch: ifMatch, editorialDraftsCreateRequest: editorialDraftsCreateRequest, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -312,13 +313,14 @@ open class EditorialAPI {
      - Bearer Token:
        - type: http
        - name: bearer
-     - responseHeaders: [X-Exponential-Schema(String)]
+     - responseHeaders: [ETag(String), X-Exponential-Schema(String)]
      - parameter objectId: (path)  
+     - parameter ifMatch: (header) The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. (optional)
      - parameter editorialDraftsCreateRequest: (body)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<EditorialVersion> 
      */
-    open class func editorialDraftsCreateWithRequestBuilder(objectId: Int, editorialDraftsCreateRequest: EditorialDraftsCreateRequest? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<EditorialVersion> {
+    open class func editorialDraftsCreateWithRequestBuilder(objectId: Int, ifMatch: String? = nil, editorialDraftsCreateRequest: EditorialDraftsCreateRequest? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<EditorialVersion> {
         var localVariablePath = "/editorial/objects/{objectId}/drafts"
         let objectIdPreEscape = "\(APIHelper.mapValueToPathItem(objectId))"
         let objectIdPostEscape = objectIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
@@ -330,6 +332,7 @@ open class EditorialAPI {
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
             "Content-Type": "application/json",
+            "If-Match": ifMatch?.asParameter(codableHelper: apiConfiguration.codableHelper),
         ]
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
@@ -451,28 +454,32 @@ open class EditorialAPI {
      
      - parameter objectId: (path)  
      - parameter version: (path)  
+     - parameter ifMatch: (header) The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. (optional)
+     - parameter editorialDraftsPublishRequest: (body)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: EditorialScheduleResult
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func editorialDraftsPublish(objectId: Int, version: Int, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> EditorialScheduleResult {
-        return try await editorialDraftsPublishWithRequestBuilder(objectId: objectId, version: version, apiConfiguration: apiConfiguration).execute().body
+    open class func editorialDraftsPublish(objectId: Int, version: Int, ifMatch: String? = nil, editorialDraftsPublishRequest: EditorialDraftsPublishRequest? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> EditorialScheduleResult {
+        return try await editorialDraftsPublishWithRequestBuilder(objectId: objectId, version: version, ifMatch: ifMatch, editorialDraftsPublishRequest: editorialDraftsPublishRequest, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
      Publishes a draft of the requester through content/publish (its workflows, an approval or a wait-until-date event, apply).
      - POST /editorial/objects/{objectId}/versions/{version}/publish
-     - Optional: part of the feature set editorial; a site that has not switched it on (rest.ini [ApiOperationSettings] EnabledSetList[]) answers 404.
+     - Optimistic concurrency: with expectedVersion, 409 conflict when another version than that one is published now; with If-Match (the ETag of the draft), 412 conflict when the draft changed since it was read. Nothing is published then. Optional: part of the feature set editorial; a site that has not switched it on (rest.ini [ApiOperationSettings] EnabledSetList[]) answers 404.
      - Bearer Token:
        - type: http
        - name: bearer
-     - responseHeaders: [X-Exponential-Schema(String)]
+     - responseHeaders: [ETag(String), X-Exponential-Schema(String)]
      - parameter objectId: (path)  
      - parameter version: (path)  
+     - parameter ifMatch: (header) The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. (optional)
+     - parameter editorialDraftsPublishRequest: (body)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<EditorialScheduleResult> 
      */
-    open class func editorialDraftsPublishWithRequestBuilder(objectId: Int, version: Int, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<EditorialScheduleResult> {
+    open class func editorialDraftsPublishWithRequestBuilder(objectId: Int, version: Int, ifMatch: String? = nil, editorialDraftsPublishRequest: EditorialDraftsPublishRequest? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<EditorialScheduleResult> {
         var localVariablePath = "/editorial/objects/{objectId}/versions/{version}/publish"
         let objectIdPreEscape = "\(APIHelper.mapValueToPathItem(objectId))"
         let objectIdPostEscape = objectIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
@@ -481,12 +488,13 @@ open class EditorialAPI {
         let versionPostEscape = versionPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
         localVariablePath = localVariablePath.replacingOccurrences(of: "{version}", with: versionPostEscape, options: .literal, range: nil)
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
-        let localVariableParameters: [String: any Sendable]? = nil
+        let localVariableParameters = JSONEncodingHelper.encodingParameters(forEncodableObject: editorialDraftsPublishRequest, codableHelper: apiConfiguration.codableHelper)
 
         let localVariableUrlComponents = URLComponents(string: localVariableURLString)
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
-            :
+            "Content-Type": "application/json",
+            "If-Match": ifMatch?.asParameter(codableHelper: apiConfiguration.codableHelper),
         ]
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
@@ -494,6 +502,61 @@ open class EditorialAPI {
         let localVariableRequestBuilder: RequestBuilder<EditorialScheduleResult>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
 
         return localVariableRequestBuilder.init(method: "POST", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
+     Writes field values into a draft of the requester, the same version (no new one); the fields not given keep their value (GraphQL updateDraft).
+     
+     - parameter objectId: (path)  
+     - parameter version: (path)  
+     - parameter editorialDraftsUpdateRequest: (body)  
+     - parameter ifMatch: (header) The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: EditorialVersion
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func editorialDraftsUpdate(objectId: Int, version: Int, editorialDraftsUpdateRequest: EditorialDraftsUpdateRequest, ifMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> EditorialVersion {
+        return try await editorialDraftsUpdateWithRequestBuilder(objectId: objectId, version: version, editorialDraftsUpdateRequest: editorialDraftsUpdateRequest, ifMatch: ifMatch, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Writes field values into a draft of the requester, the same version (no new one); the fields not given keep their value (GraphQL updateDraft).
+     - PATCH /editorial/objects/{objectId}/versions/{version}
+     - The fields take the encoding of editorial.content.create (EditorialField). The rules are content/edit: the author of the draft who may edit the object in the language. With If-Match (the ETag of editorial.version, editorial.drafts.create or an earlier update): 412 conflict when the draft changed since; nothing is written. The answer carries the new ETag. Optional: part of the feature set editorial; a site that has not switched it on (rest.ini [ApiOperationSettings] EnabledSetList[]) answers 404.
+     - Bearer Token:
+       - type: http
+       - name: bearer
+     - responseHeaders: [ETag(String), X-Exponential-Schema(String)]
+     - parameter objectId: (path)  
+     - parameter version: (path)  
+     - parameter editorialDraftsUpdateRequest: (body)  
+     - parameter ifMatch: (header) The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<EditorialVersion> 
+     */
+    open class func editorialDraftsUpdateWithRequestBuilder(objectId: Int, version: Int, editorialDraftsUpdateRequest: EditorialDraftsUpdateRequest, ifMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<EditorialVersion> {
+        var localVariablePath = "/editorial/objects/{objectId}/versions/{version}"
+        let objectIdPreEscape = "\(APIHelper.mapValueToPathItem(objectId))"
+        let objectIdPostEscape = objectIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{objectId}", with: objectIdPostEscape, options: .literal, range: nil)
+        let versionPreEscape = "\(APIHelper.mapValueToPathItem(version))"
+        let versionPostEscape = versionPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{version}", with: versionPostEscape, options: .literal, range: nil)
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters = JSONEncodingHelper.encodingParameters(forEncodableObject: editorialDraftsUpdateRequest, codableHelper: apiConfiguration.codableHelper)
+
+        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "Content-Type": "application/json",
+            "If-Match": ifMatch?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<EditorialVersion>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "PATCH", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
     }
 
     /**
@@ -1371,7 +1434,7 @@ open class EditorialAPI {
      - Bearer Token:
        - type: http
        - name: bearer
-     - responseHeaders: [X-Exponential-Schema(String)]
+     - responseHeaders: [ETag(String), X-Exponential-Schema(String)]
      - parameter objectId: (path)  
      - parameter version: (path)  
      - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
