@@ -14,6 +14,7 @@ Method | HTTP request | Description
 [**editorialDraftsDiscard**](EditorialAPI.md#editorialdraftsdiscard) | **POST** /editorial/objects/{objectId}/versions/{version}/discard | Discards a draft the requester may remove.
 [**editorialDraftsForm**](EditorialAPI.md#editorialdraftsform) | **GET** /editorial/objects/{objectId}/versions/{version}/form | What the edit form of a draft of the requester shows (content/edit/edit.tpl): the object, its class, the language, the fields with their datatype and stored value, and the session&#39;s form token. The form posts to content/edit.
 [**editorialDraftsPublish**](EditorialAPI.md#editorialdraftspublish) | **POST** /editorial/objects/{objectId}/versions/{version}/publish | Publishes a draft of the requester through content/publish (its workflows, an approval or a wait-until-date event, apply).
+[**editorialDraftsUpdate**](EditorialAPI.md#editorialdraftsupdate) | **PATCH** /editorial/objects/{objectId}/versions/{version} | Writes field values into a draft of the requester, the same version (no new one); the fields not given keep their value (GraphQL updateDraft).
 [**editorialEditing**](EditorialAPI.md#editorialediting) | **GET** /editorial/objects/{objectId}/editing | Who is editing an object: its drafts changed in the last hour, by version, language and author id.
 [**editorialInbox**](EditorialAPI.md#editorialinbox) | **GET** /editorial/inbox | The collaboration inbox of the requester: approvals and other items, newest first.
 [**editorialLocationAdd**](EditorialAPI.md#editoriallocationadd) | **POST** /editorial/objects/{objectId}/locations | Places content at one more location (GraphQL addLocation).
@@ -351,7 +352,7 @@ Name | Type | Description  | Notes
 
 # **editorialDraftsCreate**
 ```swift
-    open class func editorialDraftsCreate(objectId: Int, editorialDraftsCreateRequest: EditorialDraftsCreateRequest? = nil, completion: @escaping (_ data: EditorialVersion?, _ error: Error?) -> Void)
+    open class func editorialDraftsCreate(objectId: Int, ifMatch: String? = nil, editorialDraftsCreateRequest: EditorialDraftsCreateRequest? = nil, completion: @escaping (_ data: EditorialVersion?, _ error: Error?) -> Void)
 ```
 
 Creates a draft of an object, from the current or a given version, in a language.
@@ -364,10 +365,11 @@ Optional: part of the feature set editorial; a site that has not switched it on 
 import ExponentialClient
 
 let objectId = 987 // Int | 
+let ifMatch = "ifMatch_example" // String | The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. (optional)
 let editorialDraftsCreateRequest = editorialDraftsCreate_request(fromVersion: 123, language: "language_example") // EditorialDraftsCreateRequest |  (optional)
 
 // Creates a draft of an object, from the current or a given version, in a language.
-EditorialAPI.editorialDraftsCreate(objectId: objectId, editorialDraftsCreateRequest: editorialDraftsCreateRequest) { (response, error) in
+EditorialAPI.editorialDraftsCreate(objectId: objectId, ifMatch: ifMatch, editorialDraftsCreateRequest: editorialDraftsCreateRequest) { (response, error) in
     guard error == nil else {
         print(error)
         return
@@ -384,6 +386,7 @@ EditorialAPI.editorialDraftsCreate(objectId: objectId, editorialDraftsCreateRequ
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **objectId** | **Int** |  | 
+ **ifMatch** | **String** | The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. | [optional] 
  **editorialDraftsCreateRequest** | [**EditorialDraftsCreateRequest**](EditorialDraftsCreateRequest.md) |  | [optional] 
 
 ### Return type
@@ -511,12 +514,12 @@ Name | Type | Description  | Notes
 
 # **editorialDraftsPublish**
 ```swift
-    open class func editorialDraftsPublish(objectId: Int, version: Int, completion: @escaping (_ data: EditorialScheduleResult?, _ error: Error?) -> Void)
+    open class func editorialDraftsPublish(objectId: Int, version: Int, ifMatch: String? = nil, editorialDraftsPublishRequest: EditorialDraftsPublishRequest? = nil, completion: @escaping (_ data: EditorialScheduleResult?, _ error: Error?) -> Void)
 ```
 
 Publishes a draft of the requester through content/publish (its workflows, an approval or a wait-until-date event, apply).
 
-Optional: part of the feature set editorial; a site that has not switched it on (rest.ini [ApiOperationSettings] EnabledSetList[]) answers 404.
+Optimistic concurrency: with expectedVersion, 409 conflict when another version than that one is published now; with If-Match (the ETag of the draft), 412 conflict when the draft changed since it was read. Nothing is published then. Optional: part of the feature set editorial; a site that has not switched it on (rest.ini [ApiOperationSettings] EnabledSetList[]) answers 404.
 
 ### Example
 ```swift
@@ -525,9 +528,11 @@ import ExponentialClient
 
 let objectId = 987 // Int | 
 let version = 987 // Int | 
+let ifMatch = "ifMatch_example" // String | The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. (optional)
+let editorialDraftsPublishRequest = editorialDraftsPublish_request(expectedVersion: 123) // EditorialDraftsPublishRequest |  (optional)
 
 // Publishes a draft of the requester through content/publish (its workflows, an approval or a wait-until-date event, apply).
-EditorialAPI.editorialDraftsPublish(objectId: objectId, version: version) { (response, error) in
+EditorialAPI.editorialDraftsPublish(objectId: objectId, version: version, ifMatch: ifMatch, editorialDraftsPublishRequest: editorialDraftsPublishRequest) { (response, error) in
     guard error == nil else {
         print(error)
         return
@@ -545,6 +550,8 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **objectId** | **Int** |  | 
  **version** | **Int** |  | 
+ **ifMatch** | **String** | The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. | [optional] 
+ **editorialDraftsPublishRequest** | [**EditorialDraftsPublishRequest**](EditorialDraftsPublishRequest.md) |  | [optional] 
 
 ### Return type
 
@@ -556,7 +563,63 @@ Name | Type | Description  | Notes
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **editorialDraftsUpdate**
+```swift
+    open class func editorialDraftsUpdate(objectId: Int, version: Int, editorialDraftsUpdateRequest: EditorialDraftsUpdateRequest, ifMatch: String? = nil, completion: @escaping (_ data: EditorialVersion?, _ error: Error?) -> Void)
+```
+
+Writes field values into a draft of the requester, the same version (no new one); the fields not given keep their value (GraphQL updateDraft).
+
+The fields take the encoding of editorial.content.create (EditorialField). The rules are content/edit: the author of the draft who may edit the object in the language. With If-Match (the ETag of editorial.version, editorial.drafts.create or an earlier update): 412 conflict when the draft changed since; nothing is written. The answer carries the new ETag. Optional: part of the feature set editorial; a site that has not switched it on (rest.ini [ApiOperationSettings] EnabledSetList[]) answers 404.
+
+### Example
+```swift
+// The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
+import ExponentialClient
+
+let objectId = 987 // Int | 
+let version = 987 // Int | 
+let editorialDraftsUpdateRequest = editorialDraftsUpdate_request(fields: [EditorialField(identifier: "identifier_example", value: "value_example", format: "format_example")], language: "language_example") // EditorialDraftsUpdateRequest | 
+let ifMatch = "ifMatch_example" // String | The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. (optional)
+
+// Writes field values into a draft of the requester, the same version (no new one); the fields not given keep their value (GraphQL updateDraft).
+EditorialAPI.editorialDraftsUpdate(objectId: objectId, version: version, editorialDraftsUpdateRequest: editorialDraftsUpdateRequest, ifMatch: ifMatch) { (response, error) in
+    guard error == nil else {
+        print(error)
+        return
+    }
+
+    if (response) {
+        dump(response)
+    }
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **objectId** | **Int** |  | 
+ **version** | **Int** |  | 
+ **editorialDraftsUpdateRequest** | [**EditorialDraftsUpdateRequest**](EditorialDraftsUpdateRequest.md) |  | 
+ **ifMatch** | **String** | The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked. | [optional] 
+
+### Return type
+
+[**EditorialVersion**](EditorialVersion.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json, application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

@@ -187,6 +187,8 @@ Sources/ExponentialClient/Models/EditorialContentResult.swift
 Sources/ExponentialClient/Models/EditorialDiff.swift
 Sources/ExponentialClient/Models/EditorialDiffField.swift
 Sources/ExponentialClient/Models/EditorialDraftsCreateRequest.swift
+Sources/ExponentialClient/Models/EditorialDraftsPublishRequest.swift
+Sources/ExponentialClient/Models/EditorialDraftsUpdateRequest.swift
 Sources/ExponentialClient/Models/EditorialEditing.swift
 Sources/ExponentialClient/Models/EditorialEditingItem.swift
 Sources/ExponentialClient/Models/EditorialField.swift
@@ -597,6 +599,8 @@ docs/EditorialContentResult.md
 docs/EditorialDiff.md
 docs/EditorialDiffField.md
 docs/EditorialDraftsCreateRequest.md
+docs/EditorialDraftsPublishRequest.md
+docs/EditorialDraftsUpdateRequest.md
 docs/EditorialEditing.md
 docs/EditorialEditingItem.md
 docs/EditorialField.md

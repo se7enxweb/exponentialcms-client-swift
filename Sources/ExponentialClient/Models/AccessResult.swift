@@ -7,6 +7,7 @@
 
 import Foundation
 
+/** Whether the requester holds one module function. */
 public struct AccessResult: Sendable, Codable, ParameterConvertible, Hashable {
 
     public enum Access: String, Sendable, Codable, CaseIterable {
@@ -14,9 +15,11 @@ public struct AccessResult: Sendable, Codable, ParameterConvertible, Hashable {
         case limited = "limited"
         case no = "no"
     }
+    /** The module asked for (content). */
     public var module: String
+    /** The function asked for (create). */
     public var function: String
-    /** limited: by sections, subtrees, classes or the like, which are not answered. */
+    /** yes: without limitations; limited: by sections, subtrees, classes or the like, which are not answered; no: not at all, also for a module or function that does not exist. */
     public var access: Access
 
     public init(module: String, function: String, access: Access) {
