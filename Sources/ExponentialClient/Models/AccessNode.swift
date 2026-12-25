@@ -7,26 +7,34 @@
 
 import Foundation
 
+/** What the requester may do with one node. A node the requester may not read, or that does not exist, answers read: false and every other member false or empty, so the two cannot be told apart. */
 public struct AccessNode: Sendable, Codable, ParameterConvertible, Hashable {
 
+    /** The node asked for. */
     public var nodeId: Int
+    /** Read it (content/read with its limitations). */
     public var read: Bool
+    /** Edit its content (content/edit). */
     public var edit: Bool
+    /** Remove it (content/remove). */
     public var remove: Bool
+    /** Hide and reveal it (content/hide). */
     public var hide: Bool
-    /** Move it away (where to is checked per target). */
+    /** Move it away (content/move; where to is checked per target). */
     public var move: Bool
+    /** Place its content at one more location. */
     public var addLocation: Bool
+    /** Remove this location of its content. */
     public var removeLocation: Bool
-    /** Create something below it. */
+    /** Create something below it: true exactly when createClasses is not empty. */
     public var create: Bool
-    /** The classes the requester may create below it (identifiers). */
+    /** The identifiers of the classes the requester may create below it (content/create with its class and parent class limitations); empty when none. */
     public var createClasses: [String]
-    /** The languages of the content the requester may edit (locales). */
+    /** The locales of the translations of its content the requester may edit (eng-GB ...). */
     public var editLanguages: [String]
-    /** The languages the requester may add a translation in. */
+    /** The locales the requester may add a translation of its content in. */
     public var createLanguages: [String]
-    /** Compare its versions. */
+    /** Compare the versions of its content (content/diff). */
     public var diff: Bool
 
     public init(nodeId: Int, read: Bool, edit: Bool, remove: Bool, hide: Bool, move: Bool, addLocation: Bool, removeLocation: Bool, create: Bool, createClasses: [String], editLanguages: [String], createLanguages: [String], diff: Bool) {

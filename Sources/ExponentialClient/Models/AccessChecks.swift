@@ -7,8 +7,10 @@
 
 import Foundation
 
+/** The answer of access.check: one item per module/function pair asked for, in the order asked, each pair once. */
 public struct AccessChecks: Sendable, Codable, ParameterConvertible, Hashable {
 
+    /** One per distinct pair of functions, in its order. */
     public var items: [AccessResult]
 
     public init(items: [AccessResult]) {
