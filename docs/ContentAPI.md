@@ -176,7 +176,7 @@ Name | Type | Description  | Notes
 
 # **listChildren**
 ```swift
-    open class func listChildren(locationId: Int, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, sort: Sort_listChildren? = nil, order: Order_listChildren? = nil, _class: String? = nil, depth: Int? = nil, completion: @escaping (_ data: ContentPage?, _ error: Error?) -> Void)
+    open class func listChildren(locationId: Int, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, sort: Sort_listChildren? = nil, order: Order_listChildren? = nil, _class: String? = nil, depth: Int? = nil, ifNoneMatch: String? = nil, completion: @escaping (_ data: ContentPage?, _ error: Error?) -> Void)
 ```
 
 The content below a location.
@@ -196,9 +196,10 @@ let sort = "sort_example" // String | What the list is sorted by; default: the s
 let order = "order_example" // String | ASC or DESC (with sort). (optional)
 let _class = "_class_example" // String | Comma separated class identifiers: only these. (optional)
 let depth = 987 // Int | How deep (default 1: the children). (optional)
+let ifNoneMatch = "ifNoneMatch_example" // String | The ETag of an answer the client has: 304 when it is still current. (optional)
 
 // The content below a location.
-ContentAPI.listChildren(locationId: locationId, lang: lang, imageAliases: imageAliases, limit: limit, offset: offset, cursor: cursor, sort: sort, order: order, _class: _class, depth: depth) { (response, error) in
+ContentAPI.listChildren(locationId: locationId, lang: lang, imageAliases: imageAliases, limit: limit, offset: offset, cursor: cursor, sort: sort, order: order, _class: _class, depth: depth, ifNoneMatch: ifNoneMatch) { (response, error) in
     guard error == nil else {
         print(error)
         return
@@ -224,6 +225,7 @@ Name | Type | Description  | Notes
  **order** | **String** | ASC or DESC (with sort). | [optional] 
  **_class** | **String** | Comma separated class identifiers: only these. | [optional] 
  **depth** | **Int** | How deep (default 1: the children). | [optional] 
+ **ifNoneMatch** | **String** | The ETag of an answer the client has: 304 when it is still current. | [optional] 
 
 ### Return type
 
@@ -242,23 +244,26 @@ Name | Type | Description  | Notes
 
 # **resolvePath**
 ```swift
-    open class func resolvePath(path: String, lang: String? = nil, imageAliases: String? = nil, ifNoneMatch: String? = nil, completion: @escaping (_ data: Content?, _ error: Error?) -> Void)
+    open class func resolvePath(urlAlias: String? = nil, path: String? = nil, lang: String? = nil, imageAliases: String? = nil, ifNoneMatch: String? = nil, completion: @escaping (_ data: Content?, _ error: Error?) -> Void)
 ```
 
 The content at a URL alias of the site (/about/company).
+
+Send urlAlias; path is the same parameter under its old name, deprecated. One of them is required (400 without).
 
 ### Example
 ```swift
 // The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
 import ExponentialClient
 
-let path = "path_example" // String | The URL alias; / is the root of the siteaccess.
+let urlAlias = "urlAlias_example" // String | The URL alias; / is the root of the siteaccess. (optional)
+let path = "path_example" // String | Deprecated since 6.0.15, use urlAlias: the URL alias; urlAlias wins when both are sent. (optional)
 let lang = "lang_example" // String | The translation to read (eng-GB); default: the siteaccess languages in order. (optional)
 let imageAliases = "imageAliases_example" // String | Comma separated image aliases each image field lists (default rest.ini ImageAliases[]). (optional)
 let ifNoneMatch = "ifNoneMatch_example" // String | The ETag of an answer the client has: 304 when it is still current. (optional)
 
 // The content at a URL alias of the site (/about/company).
-ContentAPI.resolvePath(path: path, lang: lang, imageAliases: imageAliases, ifNoneMatch: ifNoneMatch) { (response, error) in
+ContentAPI.resolvePath(urlAlias: urlAlias, path: path, lang: lang, imageAliases: imageAliases, ifNoneMatch: ifNoneMatch) { (response, error) in
     guard error == nil else {
         print(error)
         return
@@ -274,7 +279,8 @@ ContentAPI.resolvePath(path: path, lang: lang, imageAliases: imageAliases, ifNon
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **path** | **String** | The URL alias; / is the root of the siteaccess. | 
+ **urlAlias** | **String** | The URL alias; / is the root of the siteaccess. | [optional] 
+ **path** | **String** | Deprecated since 6.0.15, use urlAlias: the URL alias; urlAlias wins when both are sent. | [optional] 
  **lang** | **String** | The translation to read (eng-GB); default: the siteaccess languages in order. | [optional] 
  **imageAliases** | **String** | Comma separated image aliases each image field lists (default rest.ini ImageAliases[]). | [optional] 
  **ifNoneMatch** | **String** | The ETag of an answer the client has: 304 when it is still current. | [optional] 
@@ -296,7 +302,7 @@ Name | Type | Description  | Notes
 
 # **search**
 ```swift
-    open class func search(q: String, _class: String? = nil, parentLocationId: Int? = nil, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, completion: @escaping (_ data: ContentPage?, _ error: Error?) -> Void)
+    open class func search(q: String, _class: String? = nil, parentLocationId: Int? = nil, lang: String? = nil, imageAliases: String? = nil, limit: Int? = nil, offset: Int? = nil, cursor: String? = nil, ifNoneMatch: String? = nil, completion: @escaping (_ data: ContentPage?, _ error: Error?) -> Void)
 ```
 
 Search with the search engine of the site.
@@ -314,9 +320,10 @@ let imageAliases = "imageAliases_example" // String | Comma separated image alia
 let limit = 987 // Int | Items per page (rest.ini DefaultLimit, at most MaxLimit). (optional)
 let offset = 987 // Int | Items to skip. (optional)
 let cursor = "cursor_example" // String | The nextCursor of the page before (instead of offset). (optional)
+let ifNoneMatch = "ifNoneMatch_example" // String | The ETag of an answer the client has: 304 when it is still current. (optional)
 
 // Search with the search engine of the site.
-ContentAPI.search(q: q, _class: _class, parentLocationId: parentLocationId, lang: lang, imageAliases: imageAliases, limit: limit, offset: offset, cursor: cursor) { (response, error) in
+ContentAPI.search(q: q, _class: _class, parentLocationId: parentLocationId, lang: lang, imageAliases: imageAliases, limit: limit, offset: offset, cursor: cursor, ifNoneMatch: ifNoneMatch) { (response, error) in
     guard error == nil else {
         print(error)
         return
@@ -340,6 +347,7 @@ Name | Type | Description  | Notes
  **limit** | **Int** | Items per page (rest.ini DefaultLimit, at most MaxLimit). | [optional] 
  **offset** | **Int** | Items to skip. | [optional] 
  **cursor** | **String** | The nextCursor of the page before (instead of offset). | [optional] 
+ **ifNoneMatch** | **String** | The ETag of an answer the client has: 304 when it is still current. | [optional] 
 
 ### Return type
 

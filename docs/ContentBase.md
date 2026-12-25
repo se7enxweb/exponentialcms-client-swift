@@ -19,7 +19,7 @@ Name | Type | Description | Notes
 **url** | **String** | The address on the site, in this siteaccess. | 
 **location** | [**Location**](Location.md) |  | 
 **href** | **String** | This content in the API. | 
-**fields** | **[String: JSONValue]** |  | 
+**fields** | **JSONValue** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

@@ -80,7 +80,13 @@ public final class EXPContent: NSObject, @unchecked Sendable {
 
     public init(_ content: Content) {
         swiftValue = content
-        foundationFields = content.fields.mapValues(EXPContent.foundationObject)
+        foundationFields = EXPContent.fieldMap(of: content).mapValues(EXPContent.foundationObject)
+    }
+
+    /// The fields by identifier (the contract types them as one free-form object).
+    static func fieldMap(of content: Content) -> [String: JSONValue] {
+        if case let .dictionary(fields) = content.fields { return fields }
+        return [:]
     }
 
     /// The content object id.
@@ -95,15 +101,19 @@ public final class EXPContent: NSObject, @unchecked Sendable {
     @objc public var language: String { swiftValue.language }
     @objc public var languages: [String] { swiftValue.languages }
     @objc public var mainLanguage: String { swiftValue.mainLanguage }
-    @objc public var published: Date { swiftValue.published }
-    @objc public var modified: Date { swiftValue.modified }
-    @objc public var ownerId: Int { swiftValue.ownerId }
-    @objc public var sectionId: Int { swiftValue.sectionId }
-    @objc public var mainLocationId: Int { swiftValue.mainLocationId }
-    /// The address on the site, in this siteaccess.
-    @objc public var url: String { swiftValue.url }
-    /// The location this content was read at.
-    @objc public var location: EXPLocation { EXPLocation(swiftValue.location) }
+    /// nil when the content was never published.
+    @objc public var published: Date? { swiftValue.published }
+    @objc public var modified: Date? { swiftValue.modified }
+    /// 0 when the contract gives none (null).
+    @objc public var ownerId: Int { swiftValue.ownerId ?? 0 }
+    /// 0 when the contract gives none (null).
+    @objc public var sectionId: Int { swiftValue.sectionId ?? 0 }
+    /// 0 when the content has no main location (null).
+    @objc public var mainLocationId: Int { swiftValue.mainLocationId ?? 0 }
+    /// The address on the site, in this siteaccess; nil when it has none.
+    @objc public var url: String? { swiftValue.url }
+    /// The location this content was read at; nil when it was read without one.
+    @objc public var location: EXPLocation? { swiftValue.location.map(EXPLocation.init) }
     /// This content in the API.
     @objc public var href: String { swiftValue.href }
     /// The fields by identifier, as Foundation objects (NSString, NSNumber, NSArray, NSDictionary, NSNull).
@@ -120,7 +130,7 @@ public final class EXPContent: NSObject, @unchecked Sendable {
     @objc public var plainText: String {
         let preferred = ["intro", "short_description", "description", "full_intro", "body", "text"]
         var texts: [(rank: Int, identifier: String, text: String)] = []
-        for (identifier, value) in swiftValue.fields {
+        for (identifier, value) in EXPContent.fieldMap(of: swiftValue) {
             guard case let .dictionary(field) = value, case let .string(text)? = field["text"] else { continue }
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { continue }

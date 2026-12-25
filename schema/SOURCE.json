@@ -1,6 +1,6 @@
 {
     "repository": "se7enxweb/exponential",
-    "commit": "196ab51b325467adefcfe7304764677b9b352501",
-    "path": "share/api/exponential-core.openapi.json",
-    "schemaHash": "da5fb4df49c5"
+    "commit": "6a965d385c6aab91e6612236d7b08aad41db331b",
+    "path": "share/api/exponential-extended.openapi.json",
+    "schemaHash": "50720e4973cc"
 }

@@ -12,12 +12,13 @@ open class ContractAPI {
     /**
      This document (also at /api/openapi.json).
      
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: JSONValue
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getOpenApiDocument(apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> JSONValue {
-        return try await getOpenApiDocumentWithRequestBuilder(apiConfiguration: apiConfiguration).execute().body
+    open class func getOpenApiDocument(ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> JSONValue {
+        return try await getOpenApiDocumentWithRequestBuilder(ifNoneMatch: ifNoneMatch, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -26,10 +27,11 @@ open class ContractAPI {
      - Bearer Token:
        - type: http
        - name: bearer
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<JSONValue> 
      */
-    open class func getOpenApiDocumentWithRequestBuilder(apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<JSONValue> {
+    open class func getOpenApiDocumentWithRequestBuilder(ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<JSONValue> {
         let localVariablePath = "/openapi.json"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
@@ -37,7 +39,7 @@ open class ContractAPI {
         let localVariableUrlComponents = URLComponents(string: localVariableURLString)
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
-            :
+            "If-None-Match": ifNoneMatch?.asParameter(codableHelper: apiConfiguration.codableHelper),
         ]
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
@@ -50,12 +52,13 @@ open class ContractAPI {
     /**
      The API version, the kernel version and the schema hashes.
      
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: Version
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getVersion(apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> Version {
-        return try await getVersionWithRequestBuilder(apiConfiguration: apiConfiguration).execute().body
+    open class func getVersion(ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) async throws(ErrorResponse) -> Version {
+        return try await getVersionWithRequestBuilder(ifNoneMatch: ifNoneMatch, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -65,10 +68,11 @@ open class ContractAPI {
        - type: http
        - name: bearer
      - responseHeaders: [ETag(String), X-Exponential-Schema(String), X-Exponential-Cache-Tags(String)]
+     - parameter ifNoneMatch: (header) The ETag of an answer the client has: 304 when it is still current. (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<Version> 
      */
-    open class func getVersionWithRequestBuilder(apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<Version> {
+    open class func getVersionWithRequestBuilder(ifNoneMatch: String? = nil, apiConfiguration: ExponentialClientAPIConfiguration = ExponentialClientAPIConfiguration.shared) -> RequestBuilder<Version> {
         let localVariablePath = "/version"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
@@ -76,7 +80,7 @@ open class ContractAPI {
         let localVariableUrlComponents = URLComponents(string: localVariableURLString)
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
-            :
+            "If-None-Match": ifNoneMatch?.asParameter(codableHelper: apiConfiguration.codableHelper),
         ]
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)

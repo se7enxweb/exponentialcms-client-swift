@@ -13,7 +13,7 @@ public final class TreeNode: ObservableObject, Identifiable {
     @Published public var isExpanded = false
 
     init(_ content: Content) {
-        id = content.location.id
+        id = content.location?.id ?? content.mainLocationId ?? content.id
         title = content.name
         classIdentifier = content.classIdentifier
     }
@@ -137,7 +137,8 @@ public enum ContentText {
     public static func plainText(of content: Content) -> String {
         let preferred = ["intro", "short_description", "description", "full_intro", "body", "text"]
         var texts: [(rank: Int, identifier: String, text: String)] = []
-        for (identifier, value) in content.fields {
+        guard case let .dictionary(fields) = content.fields else { return "" }
+        for (identifier, value) in fields {
             guard case let .dictionary(field) = value, case let .string(text)? = field["text"] else { continue }
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { continue }

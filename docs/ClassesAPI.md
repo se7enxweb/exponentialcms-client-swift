@@ -10,7 +10,7 @@ Method | HTTP request | Description
 
 # **getClass**
 ```swift
-    open class func getClass(identifier: String, completion: @escaping (_ data: ContentClass?, _ error: Error?) -> Void)
+    open class func getClass(identifier: String, ifNoneMatch: String? = nil, completion: @escaping (_ data: ContentClass?, _ error: Error?) -> Void)
 ```
 
 One content class.
@@ -21,9 +21,10 @@ One content class.
 import ExponentialClient
 
 let identifier = "identifier_example" // String | The class identifier.
+let ifNoneMatch = "ifNoneMatch_example" // String | The ETag of an answer the client has: 304 when it is still current. (optional)
 
 // One content class.
-ClassesAPI.getClass(identifier: identifier) { (response, error) in
+ClassesAPI.getClass(identifier: identifier, ifNoneMatch: ifNoneMatch) { (response, error) in
     guard error == nil else {
         print(error)
         return
@@ -40,6 +41,7 @@ ClassesAPI.getClass(identifier: identifier) { (response, error) in
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **identifier** | **String** | The class identifier. | 
+ **ifNoneMatch** | **String** | The ETag of an answer the client has: 304 when it is still current. | [optional] 
 
 ### Return type
 
@@ -58,7 +60,7 @@ Name | Type | Description  | Notes
 
 # **listClasses**
 ```swift
-    open class func listClasses(completion: @escaping (_ data: ContentClassList?, _ error: Error?) -> Void)
+    open class func listClasses(ifNoneMatch: String? = nil, completion: @escaping (_ data: ContentClassList?, _ error: Error?) -> Void)
 ```
 
 The content classes of the API and their fields.
@@ -68,9 +70,10 @@ The content classes of the API and their fields.
 // The following code samples are still beta. For any issue, please report via http://github.com/OpenAPITools/openapi-generator/issues/new
 import ExponentialClient
 
+let ifNoneMatch = "ifNoneMatch_example" // String | The ETag of an answer the client has: 304 when it is still current. (optional)
 
 // The content classes of the API and their fields.
-ClassesAPI.listClasses() { (response, error) in
+ClassesAPI.listClasses(ifNoneMatch: ifNoneMatch) { (response, error) in
     guard error == nil else {
         print(error)
         return
@@ -83,7 +86,10 @@ ClassesAPI.listClasses() { (response, error) in
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **ifNoneMatch** | **String** | The ETag of an answer the client has: 304 when it is still current. | [optional] 
 
 ### Return type
 
