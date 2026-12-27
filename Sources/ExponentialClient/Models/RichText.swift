@@ -18,12 +18,15 @@ public struct RichText: Sendable, Codable, ParameterConvertible, Hashable {
     public var xml: String?
     /** Every link of the stored XML, in the order of the document, with the address the site links to (resolved with the reader's rights; at most 500 links are resolved, the others have href null). The same as RichText.links in GraphQL. */
     public var links: [RichTextLink]
+    /** The custom tags of the stored XML as data, in the order of the document. The same as RichText.customTags in GraphQL. */
+    public var customTags: [RichTextCustomTag]
 
-    public init(html: String?, text: String?, xml: String?, links: [RichTextLink]) {
+    public init(html: String?, text: String?, xml: String?, links: [RichTextLink], customTags: [RichTextCustomTag]) {
         self.html = html
         self.text = text
         self.xml = xml
         self.links = links
+        self.customTags = customTags
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -31,6 +34,7 @@ public struct RichText: Sendable, Codable, ParameterConvertible, Hashable {
         case text
         case xml
         case links
+        case customTags
     }
 
     // Encodable protocol methods
@@ -41,6 +45,7 @@ public struct RichText: Sendable, Codable, ParameterConvertible, Hashable {
         try container.encode(text, forKey: .text)
         try container.encode(xml, forKey: .xml)
         try container.encode(links, forKey: .links)
+        try container.encode(customTags, forKey: .customTags)
     }
 }
 
