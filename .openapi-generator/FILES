@@ -348,6 +348,8 @@ Sources/ExponentialClient/Models/Price.swift
 Sources/ExponentialClient/Models/Problem.swift
 Sources/ExponentialClient/Models/Rating.swift
 Sources/ExponentialClient/Models/RichText.swift
+Sources/ExponentialClient/Models/RichTextCustomTag.swift
+Sources/ExponentialClient/Models/RichTextCustomTagAttribute.swift
 Sources/ExponentialClient/Models/RichTextLink.swift
 Sources/ExponentialClient/Models/RolesAssignment.swift
 Sources/ExponentialClient/Models/RolesAssignments.swift
@@ -774,6 +776,8 @@ docs/Price.md
 docs/Problem.md
 docs/Rating.md
 docs/RichText.md
+docs/RichTextCustomTag.md
+docs/RichTextCustomTagAttribute.md
 docs/RichTextLink.md
 docs/RolesAPI.md
 docs/RolesAssignment.md
